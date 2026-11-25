@@ -1,0 +1,29 @@
+from pathlib import Path
+import streamlit as st
+import streamlit.components.v1 as components
+
+st.set_page_config(
+    page_title="Herramientas de gestión financiera · Criteria",
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+# Ocultar el menú, el encabezado y los márgenes de Streamlit para que la presentación ocupe toda la pantalla
+st.markdown(
+    """
+    <style>
+      #MainMenu, header, footer {visibility: hidden;}
+      .block-container {padding: 0 !important; max-width: 100% !important;}
+      iframe {border: 0;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+html = Path(__file__).with_name("presentacion.html").read_text(encoding="utf-8")
+
+# Alto de la presentación en píxeles. Si en tu pantalla queda chica o con espacio de sobra, cambiá este número.
+ALTO = 880
+
+components.html(html, height=ALTO, scrolling=False)
