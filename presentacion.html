@@ -215,6 +215,8 @@ body.pen #ink{pointer-events:auto;cursor:crosshair}
 .lk-st{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:16px;line-height:1.35}.lk-st.err{color:#c2333f}
 .lk-found{display:none;margin-top:12px;background:var(--tint);border-radius:10px;padding:10px 14px;font-size:12.5px;line-height:1.5;color:#33435c;max-height:300px;overflow:auto}.lk-found b{color:var(--navy)}.lk-found a{color:var(--mid)}
 .lk-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:5px;background:#fff;color:var(--muted)}.lk-tag.own{background:var(--navy);color:#fff}
+.dz{width:100%;border:2px dashed var(--cel2);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted);background:#fff;cursor:pointer;text-align:left}.dz b{color:var(--navy)}.dz.on,.dz:hover{border-color:var(--mid);background:var(--tint)}
+.lk-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);margin:8px 0 2px}
 </style></head>
 <body>
 <div class="progress" id="progress"></div>
@@ -250,6 +252,7 @@ body.pen #ink{pointer-events:auto;cursor:crosshair}
     <div class="card" style="padding:20px 24px">
       <div class="bt">Tu empresa</div>
       <div class="pf"><label>CUIT (opcional: completa todo solo)</label><div style="display:flex;gap:8px"><div class="pin" style="flex:1"><input id="pfCuit" type="text" inputmode="numeric" placeholder="30-12345678-9"></div><button id="pfLk" class="tag solid" style="padding:0 16px;font-size:13px">Buscar</button></div><div id="pfLkS" class="lk-st"></div></div>
+      <div class="pf"><label>Documentos (opcional): balance de LUFE, DDJJ de IVA, Nosis, central de deudores</label><button id="pfDz" class="dz" type="button"><b>Arrastrá los PDF acá</b> o tocá para elegirlos</button><input id="pfDocs" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden><div id="pfDocS" class="lk-st"></div></div>
       <div class="pf"><label>Nombre de la empresa (opcional)</label><div class="pin"><input id="pfEmp" type="text" value="" placeholder="Tu empresa"></div></div>
       <div class="pf"><label>Ventas mensuales actuales</label><div class="pin"><span>$</span><input id="pfVen" class="money" type="text" inputmode="numeric" value="300.000.000"></div></div>
       <div id="pfCrW" class="dyn"></div>
@@ -1020,6 +1023,104 @@ Respondé SOLO con JSON: {"razon_social":"","clae":"","actividad":"","tipo":"","
    st.textContent=lim.webSearch?'Listo. Revisá los datos marcados como promedio del sector.':'Sin búsqueda web en esta vista: el resultado sale de memoria, verificalo.';
   }catch(e){st.className='lk-st err';st.textContent=e&&e.code==='rate_limited'?'Límite de consultas alcanzado: probá en un rato o completá a mano.':(e&&e.message)||'No se pudo buscar el CUIT. Completá los datos a mano.'}
   finally{btn.disabled=false}};
+})();
+
+</script>
+<script>
+// ================= DOCUMENTOS (balance de LUFE, DDJJ de IVA, Nosis, central de deudores) =================
+(function(){
+ const g=id=>document.getElementById(id);
+ const fi=g('pfDocs'),dz=g('pfDz'),st=g('pfDocS'),box=g('pfFound');
+ const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+ let pdfP=null;
+ const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el lector de PDF.'));document.head.append(s)});
+ const getPdf=()=>pdfP||(pdfP=load(PDFJS+'pdf.worker.min.js').then(()=>load(PDFJS+'pdf.min.js')).then(()=>window.pdfjsLib));
+ let sp=null;const getS=()=>{if(!sp)sp=(window.claude&&window.claude.use)?window.claude.use('sample'):Promise.resolve(null);return sp};
+ const fM=v=>'$ '+Math.round(v).toLocaleString('es-AR');
+ const n=v=>{v=Number(v);return isFinite(v)&&v>0?v:0};
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));
+ // texto y, si es un escaneo, imágenes de las páginas
+ async function readFile(f,imgs,maxImg){
+  if(/^image\//.test(f.type)){if(imgs.length<maxImg)imgs.push(f);return `[${f.name}: imagen adjunta]`}
+  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return `[${f.name}: formato no soportado]`;
+  const lib=await getPdf();const doc=await lib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+  let out=`=== ${f.name} (${doc.numPages} páginas) ===\n`,chars=0;const pages=Math.min(doc.numPages,40),scan=[];
+  for(let p=1;p<=pages;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();
+   const tx=tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').trim();
+   if(tx.length<80)scan.push(p);else{out+=`--- página ${p} ---\n${tx}\n`;chars+=tx.length}}
+  for(const p of scan){if(imgs.length>=maxImg)break;const pg=await doc.getPage(p);const vp=pg.getViewport({scale:1.6});
+   const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+   imgs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)));out+=`--- página ${p}: escaneada, va como imagen ---\n`}
+  return out}
+ function line(k,v,tag){if(v==null||v==='')return;const p=document.createElement('div');const b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(String(v)));
+  if(tag){const s=document.createElement('span');s.className='lk-tag own';s.textContent=tag;p.append(' ',s)}box.append(p)}
+ async function run(files){
+  files=[...files].slice(0,6);if(!files.length)return;st.className='lk-st';
+  try{const sample=await getS();
+   if(!sample)throw{message:'La lectura de documentos funciona en la versión publicada en Claude. Acá completá los datos a mano.'};
+   const lim=await sample.limits().catch(()=>({}));const maxImg=lim.images?lim.images.maxCount:0;
+   st.textContent='Leyendo '+files.length+(files.length===1?' documento…':' documentos…');
+   const imgs=[];let txt='';for(const f of files)txt+=await readFile(f,imgs,maxImg)+'\n';
+   txt=txt.slice(0,180000);
+   if(txt.replace(/===.*===|---.*---|\[.*\]/g,'').trim().length<200&&!imgs.length)throw{message:'No se pudo leer texto de los archivos. Si son escaneos, subilos como foto (JPG o PNG).'};
+   st.textContent='Analizando con Claude… (puede tardar un minuto)';
+   const prompt=`Sos analista de Criteria (Argentina). Te paso documentos de una empresa: pueden ser estados contables (balance bajado de LUFE o de la empresa), declaraciones juradas de IVA (F.2002), informes de Nosis, la central de deudores del BCRA o la constancia de ARCA. Puede haber texto extraído de PDF y, al final, imágenes de páginas escaneadas.
+Extraé los datos para simular su Necesidad Operativa de Fondos. Todos los importes en pesos, sin IVA, tal como figuran (si el balance está en miles de pesos, multiplicá por 1000). Del balance tomá el ejercicio más reciente; si es comparativo, también las ventas del ejercicio anterior.
+Respondé SOLO con JSON:
+{"documentos":[{"tipo":"balance|iva|nosis|deudores|arca|otro","periodo":""}],
+"razon_social":"","cuit":"","tipo_empresa":"ind|com|ser","cierre_ejercicio":"AAAA-MM-DD",
+"ventas_anuales":0,"ventas_anuales_anterior":0,"costo_ventas":0,
+"inventarios":{"materia_prima":0,"en_proceso":0,"producto_terminado":0,"mercaderia":0,"total":0},
+"creditos_por_ventas":0,"deudas_comerciales":0,"caja_y_bancos":0,"deuda_bancaria_y_financiera":0,
+"ventas_mensuales_recientes":0,"meses_ventas_recientes":"",
+"situacion_bcra":"","nota":""}
+"ventas_mensuales_recientes" es el promedio mensual de los últimos meses de las DDJJ de IVA (débito fiscal / alícuota) o de otro dato más reciente que el balance; 0 si no hay. Lo que no esté en los documentos, dejalo en 0 o vacío. No inventes ni estimes cifras.
+
+DOCUMENTOS:
+${txt}`;
+   const opts={modelTier:'default'};if(imgs.length)opts.images=imgs;
+   const r=await sample.json(prompt,opts);
+   if(!r||typeof r!=='object')throw{message:'No se pudo leer la respuesta.'};
+   // --- volcar al perfil ---
+   if(r.razon_social&&!g('pfEmp').value.trim()){g('pfEmp').value=String(r.razon_social);g('pfEmp').dispatchEvent(new Event('input'))}
+   const tipo=['ind','com','ser'].includes(r.tipo_empresa)?r.tipo_empresa:null;
+   if(tipo&&tipo!==FL.sec){const b=document.querySelector(`#pfSec button[data-k="${tipo}"]`);if(b)b.click()}
+   const V=n(r.ventas_anuales),C=n(r.costo_ventas),I=r.inventarios||{},used=[];
+   if(V&&C&&C<V){FL.mg=cl((1-C/V)*100,10,60);used.push('margen')}
+   if(V&&n(r.creditos_por_ventas)){FL.co=cl(n(r.creditos_por_ventas)/V*360,0,180);used.push('cobro')}
+   if(C&&n(r.deudas_comerciales)){FL.pa=cl(n(r.deudas_comerciales)/C*360,0,180);used.push('pago')}
+   const it=n(I.total)||n(I.materia_prima)+n(I.en_proceso)+n(I.producto_terminado)+n(I.mercaderia);
+   if(C&&it){
+    if(FL.sec==='ind'){const mp=n(I.materia_prima),wp=n(I.en_proceso),pt=n(I.producto_terminado)+n(I.mercaderia);
+     if(mp+wp+pt>0){FL.dMP=cl(mp/C*360,0,180);FL.dWIP=cl(wp/C*360,0,180);FL.dPT=cl(pt/C*360,0,180)}
+     else{const tot=FL.dMP+FL.dWIP+FL.dPT||1,d=it/C*360;FL.dMP=cl(d*FL.dMP/tot,0,180);FL.dWIP=cl(d*FL.dWIP/tot,0,180);FL.dPT=cl(d*FL.dPT/tot,0,180)}}
+    else if(FL.sec==='com')FL.dPT=cl(it/C*360,0,180);
+    used.push('stock')}
+   renderFL('pfDyn','pf');renderFL('cyDyn','cy');
+   const vm=n(r.ventas_mensuales_recientes)||(V?V/12:0);
+   if(vm){g('pfVen').value=Math.round(vm).toLocaleString('es-AR');g('pfVen').dispatchEvent(new Event('input'))}
+   FLchanged('docs');
+   // --- recuadro ---
+   if(box.style.display!=='block'){box.textContent='';box.style.display='block'}
+   const h=document.createElement('div');h.className='lk-h';h.textContent='De los documentos';box.append(h);
+   const ds=(r.documentos||[]).map(d=>[d.tipo,d.periodo].filter(Boolean).join(' ')).filter(Boolean);
+   line('Leídos',ds.join(' · ')||files.map(f=>f.name).join(', '));
+   const ej=r.cierre_ejercicio?'balance '+String(r.cierre_ejercicio).slice(0,7):'';
+   if(V)line('Ventas del ejercicio',fM(V)+(n(r.ventas_anuales_anterior)?` (anterior ${fM(n(r.ventas_anuales_anterior))})`:''),ej||'de la empresa');
+   if(n(r.ventas_mensuales_recientes))line('Ventas por mes recientes',fM(n(r.ventas_mensuales_recientes))+(r.meses_ventas_recientes?' · '+r.meses_ventas_recientes:''),'IVA');
+   if(used.includes('margen'))line('Margen bruto',FL.mg+'%',ej||'balance');
+   if(used.length>1)line('Días',[FL.sec==='ind'?`MP ${FL.dMP} · proceso ${FL.dWIP} · terminado ${FL.dPT}`:FL.sec==='com'?`stock ${FL.dPT}`:null,`cobro ${FL.co}`,`pago ${FL.pa}`].filter(Boolean).join(' · '),ej||'balance');
+   if(n(r.caja_y_bancos))line('Caja y bancos',fM(n(r.caja_y_bancos)));
+   if(n(r.deuda_bancaria_y_financiera))line('Deuda bancaria y financiera',fM(n(r.deuda_bancaria_y_financiera)));
+   line('Situación BCRA',r.situacion_bcra);line('Nota',r.nota);
+   st.textContent=used.length||vm?'Listo: el perfil quedó con los datos de los documentos. Si el balance es viejo, actualizá las ventas.':'No encontré cifras para el perfil en estos documentos.';
+  }catch(e){st.className='lk-st err';st.textContent=e&&e.code==='rate_limited'?'Límite de consultas alcanzado: probá en un rato.':e&&e.code==='image_rejected'?'Alguna imagen no se pudo leer: probá con otro archivo.':(e&&e.message)||'No se pudieron leer los documentos.'}
+  finally{fi.value=''}}
+ fi.addEventListener('change',()=>run(fi.files));
+ dz.addEventListener('click',()=>fi.click());
+ dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
+ dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
+ dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');run(e.dataTransfer.files)});
 })();
 
 </script>
