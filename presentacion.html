@@ -213,7 +213,7 @@ body.laser{cursor:none}body.laser #laser{display:block}
 body.pen #ink{pointer-events:auto;cursor:crosshair}
 .toolon{background:var(--mid)!important;color:#fff!important}
 .lk-st{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:16px;line-height:1.35}.lk-st.err{color:#c2333f}
-.lk-found{display:none;margin-top:12px;background:var(--tint);border-radius:10px;padding:10px 14px;font-size:12.5px;line-height:1.5;color:#33435c;max-height:300px;overflow:auto}.lk-found b{color:var(--navy)}.lk-found a{color:var(--mid)}
+.lk-found{display:none;margin-top:12px;background:var(--tint);border-radius:10px;padding:10px 14px;font-size:12.5px;line-height:1.5;color:#33435c;max-height:370px;overflow:auto}.lk-found b{color:var(--navy)}.lk-found a{color:var(--mid)}
 .lk-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:5px;background:#fff;color:var(--muted)}.lk-tag.own{background:var(--navy);color:#fff}
 .dz{width:100%;border:2px dashed var(--cel2);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted);background:#fff;cursor:pointer;text-align:left}.dz b{color:var(--navy)}.dz.on,.dz:hover{border-color:var(--mid);background:var(--tint)}
 .lk-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);margin:8px 0 2px}
@@ -252,10 +252,9 @@ body.pen #ink{pointer-events:auto;cursor:crosshair}
   <div class="r d1" style="display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:20px">
     <div class="card" style="padding:20px 24px">
       <div class="bt">Tu empresa</div>
-      <div class="pf"><label>CUIT (opcional: completa todo solo)</label><div style="display:flex;gap:8px"><div class="pin" style="flex:1"><input id="pfCuit" type="text" inputmode="numeric" placeholder="30-12345678-9"></div><button id="pfLk" class="tag solid" style="padding:0 16px;font-size:13px">Buscar</button></div><div id="pfLkS" class="lk-st"></div>
-        <div id="pfLfRow" style="display:none;margin-top:8px"><div style="display:flex;gap:8px"><div class="pin" style="flex:1"><input id="pfLfKey" type="password" autocomplete="off" placeholder="API key de LUFE (no se guarda)"></div><button id="pfLf" class="tag solid" style="padding:0 14px;font-size:13px">Traer de LUFE</button></div><div id="pfLfS" class="lk-st"></div></div>
-        <div id="pfLfOff" class="lk-st">LUFE se consulta desde la versión local: <a href="http://127.0.0.1:8777/herramientas" target="_blank" rel="noopener">127.0.0.1:8777/herramientas</a></div></div>
-      <div class="pf"><label>Documentos (opcional): balance de LUFE, DDJJ de IVA, Nosis, central de deudores</label><button id="pfDz" class="dz" type="button"><b>Arrastrá los PDF acá</b> o tocá para elegirlos</button><input id="pfDocs" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden><div id="pfDocS" class="lk-st"></div></div>
+      <div class="pf soloClaude"><label>CUIT (completa los datos solo)</label><div style="display:flex;gap:8px"><div class="pin" style="flex:1"><input id="pfCuit" type="text" inputmode="numeric" placeholder="30-12345678-9"></div><button id="pfLk" class="tag solid" style="padding:0 16px;font-size:13px">Buscar</button></div><div id="pfLkS" class="lk-st"></div>
+        </div>
+      <div class="pf soloClaude"><label>Documentos (opcional): balance, DDJJ de IVA, Nosis</label><button id="pfDz" class="dz" type="button"><b>Arrastrá los PDF acá</b> o tocá para elegirlos</button><input id="pfDocs" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden><div id="pfDocS" class="lk-st"></div></div>
       <div class="pf"><label>Nombre de la empresa (opcional)</label><div class="pin"><input id="pfEmp" type="text" value="" placeholder="Tu empresa"></div></div>
       <div class="pf"><label>Ventas mensuales actuales</label><div class="pin"><span>$</span><input id="pfVen" class="money" type="text" inputmode="numeric" value="300.000.000"></div></div>
       <div id="pfCrW" class="dyn"></div>
@@ -660,7 +659,7 @@ const FL={sec:'com',ven:300,cr:20,caja:30,nat:'perm',mes:6,mg:30,dMP:30,dWIP:15,
 const SECN={ind:'industrial',com:'comercial',ser:'de servicios'};
 const SDEF={ind:{mg:30,dMP:30,dWIP:15,dPT:30,co:60,pa:45},com:{mg:30,dPT:45,co:45,pa:30},ser:{mg:30,co:45,pa:30}};
 const SECF={ind:['mg','dMP','dWIP','dPT','co','pa'],com:['mg','dPT','co','pa'],ser:['mg','co','pa']};
-const FDEF={mg:['Margen bruto',10,60,1,'%'],dMP:['Stock de materia prima (días)',0,180,1,''],dWIP:['Producción en proceso (días)',0,180,1,''],dPT:['Stock de producto terminado (días)',0,180,1,''],
+const FDEF={mg:['Margen bruto',0,60,1,'%'],dMP:['Stock de materia prima (días)',0,180,1,''],dWIP:['Producción en proceso (días)',0,180,1,''],dPT:['Stock de producto terminado (días)',0,180,1,''],
  co:['Cobro a clientes (días)',0,180,1,''],pa:['Pago a proveedores (días)',0,180,1,''],cr:['Crecimiento de ventas esperado (12 meses)',-30,150,5,'%'],mes:['¿Por cuántos meses?',1,12,1,' meses']};
 function fLab(k){return k==='dPT'&&FL.sec==='com'?'Stock de mercadería (días)':FDEF[k][0]}
 function invDays(f){return f.sec==='ind'?f.dMP+f.dWIP+f.dPT:f.sec==='com'?f.dPT:0}
@@ -969,66 +968,7 @@ window.recMsg=recMsg;
 fit();const h0=parseInt((location.hash||'').slice(1));go(isNaN(h0)?0:h0-1);
 
 </script>
-<script>
-// ================= BÚSQUEDA POR CUIT (LUFE, Nosis, ARCA) =================
-(function(){
- const g=id=>document.getElementById(id);
- const inp=g('pfCuit'),btn=g('pfLk'),st=g('pfLkS'),box=g('pfFound');
- const fmt=s=>{const d=s.replace(/\D/g,'');return d.length===11?d.slice(0,2)+'-'+d.slice(2,10)+'-'+d.slice(10):s};
- function ok(d){if(!/^\d{11}$/.test(d))return false;const w=[5,4,3,2,7,6,5,4,3,2];let s=0;for(let i=0;i<10;i++)s+=+d[i]*w[i];let v=11-s%11;v=v===11?0:v===10?9:v;return v===+d[10]}
- let sp=null;const getS=()=>{if(!sp)sp=(window.claude&&window.claude.use)?window.claude.use('sample'):Promise.resolve(null);return sp};
- inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')btn.click()});
- const num=(v,a,b)=>{v=Number(v);return isFinite(v)&&v>0?Math.max(a,Math.min(b,Math.round(v))):null};
- function line(k,v,tag){if(v==null||v==='')return;const p=document.createElement('div');const b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(String(v)));
-  if(tag){const s=document.createElement('span');s.className='lk-tag'+(tag==='empresa'?' own':'');s.textContent=tag==='empresa'?'de la empresa':'promedio del sector';p.append(' ',s)}box.append(p)}
- btn.onclick=async()=>{const d=inp.value.replace(/\D/g,'');st.className='lk-st';
-  if(!ok(d)){st.className='lk-st err';st.textContent='El CUIT no es válido (revisá los 11 dígitos).';return}
-  inp.value=fmt(d);btn.disabled=true;st.textContent='Buscando la empresa en LUFE, Nosis y ARCA…';
-  try{const sample=await getS();
-   if(!sample)throw{message:'La búsqueda por CUIT funciona en la versión publicada en Claude. Acá completá los datos a mano.'};
-   const lim=await sample.limits().catch(()=>({}));
-   const prompt=`Sos analista de Criteria (Argentina). Buscá en la web la empresa con CUIT ${fmt(d)} (sin guiones: ${d}). Priorizá: LUFE (Legajo Único Financiero y Económico), Nosis (nosis.com), la constancia de inscripción de ARCA, cuitonline.com, estados contables publicados (CNV/AIF si emite deuda u ofrece acciones) y la web de la empresa.
-Necesito los datos para simular su Necesidad Operativa de Fondos:
-1) razon_social
-2) actividad: código CLAE de 6 dígitos y descripción, tal como figura en ARCA
-3) tipo: "ind" si fabrica o transforma (industria), "com" si compra y revende (comercio), "ser" si presta servicios
-4) categoria_mipyme: micro, pequeña, mediana tramo 1, mediana tramo 2 o grande (si figura)
-5) ventas_mensuales: ventas promedio por mes en pesos, sin IVA, a valores actuales. Solo si hay un dato público de la empresa (balance, LUFE, CNV, prensa, o rango de facturación de Nosis: en ese caso usá el punto medio y aclaralo). Si no hay dato, 0.
-6) margen_bruto: margen bruto en % (ventas − costo de ventas, sin IVA). Del balance si existe; si no, el típico de su actividad en Argentina.
-7) dias: días de stock de materia prima (dmp), de producción en proceso (dwip), de stock de producto terminado o mercadería (dpt), de cobro a clientes (cobro) y de pago a proveedores (pago). Del balance si existe; si no, los típicos de su actividad en Argentina. Para servicios el stock va en 0; para comercio dmp y dwip en 0.
-8) origen: para cada uno de ventas, margen y dias, "empresa" si sale de datos de la empresa o "sector" si es un promedio de la actividad.
-9) provincias, exporta (true/false), confianza (alta, media o baja), nota corta y fuentes (URLs).
-Respondé SOLO con JSON: {"razon_social":"","clae":"","actividad":"","tipo":"","categoria_mipyme":"","ventas_mensuales":0,"margen_bruto":0,"dias":{"dmp":0,"dwip":0,"dpt":0,"cobro":0,"pago":0},"origen":{"ventas":"","margen":"","dias":""},"provincias":[],"exporta":false,"confianza":"","nota":"","fuentes":[]}. No inventes datos de la empresa: lo que no encuentres, estimalo por sector y marcalo como "sector".`;
-   const opts={modelTier:'default'};if(lim.webSearch)opts.webSearch=true;
-   const r=await sample.json(prompt,opts);
-   if(!r||typeof r!=='object')throw{message:'No se pudo leer la respuesta.'};
-   const o=r.origen||{},D=r.dias||{};
-   if(r.razon_social){g('pfEmp').value=String(r.razon_social);g('pfEmp').dispatchEvent(new Event('input'))}
-   const tipo=['ind','com','ser'].includes(r.tipo)?r.tipo:null;
-   if(tipo){const b=document.querySelector(`#pfSec button[data-k="${tipo}"]`);if(b)b.click()}
-   const set={mg:num(r.margen_bruto,10,60),co:num(D.cobro,0,180),pa:num(D.pago,0,180)};
-   if(FL.sec==='ind'){set.dMP=num(D.dmp,0,180);set.dWIP=num(D.dwip,0,180);set.dPT=num(D.dpt,0,180)}
-   if(FL.sec==='com'){set.dPT=num(D.dpt,0,180)}
-   Object.entries(set).forEach(([k,v])=>{if(v!=null)FL[k]=v});
-   renderFL('pfDyn','pf');renderFL('cyDyn','cy');
-   const ven=Number(r.ventas_mensuales);
-   if(isFinite(ven)&&ven>0){g('pfVen').value=Math.round(ven).toLocaleString('es-AR');g('pfVen').dispatchEvent(new Event('input'))}
-   FLchanged('lk');
-   box.textContent='';box.style.display='block';
-   line('Razón social',r.razon_social);line('Actividad ARCA',[r.clae,r.actividad].filter(Boolean).join(' – '));
-   line('Tipo',tipo?SECN[tipo].replace(/^de /,''):'');line('Categoría',r.categoria_mipyme);
-   line('Ventas por mes',ven>0?'$ '+Math.round(ven).toLocaleString('es-AR'):'sin dato público: cargalas',ven>0?(o.ventas||'sector'):null);
-   line('Margen bruto',set.mg!=null?set.mg+'%':'',o.margen||'sector');
-   const dd=[FL.sec==='ind'?`MP ${FL.dMP} · proceso ${FL.dWIP} · terminado ${FL.dPT}`:FL.sec==='com'?`stock ${FL.dPT}`:null,`cobro ${FL.co}`,`pago ${FL.pa}`].filter(Boolean).join(' · ');
-   line('Días',dd,o.dias||'sector');line('Confianza',r.confianza);line('Nota',r.nota);
-   const fu=(r.fuentes||[]).filter(u=>/^https:\/\//.test(u)).slice(0,4);
-   if(fu.length){const p=document.createElement('div');const b=document.createElement('b');b.textContent='Fuentes: ';p.append(b);fu.forEach((u,i)=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';try{a.textContent=new URL(u).hostname.replace('www.','')}catch(e){a.textContent=u}p.append(a);if(i<fu.length-1)p.append(' · ')});box.append(p)}
-   st.textContent=lim.webSearch?'Listo. Revisá los datos marcados como promedio del sector.':'Sin búsqueda web en esta vista: el resultado sale de memoria, verificalo.';
-  }catch(e){st.className='lk-st err';st.textContent=e&&e.code==='rate_limited'?'Límite de consultas alcanzado: probá en un rato o completá a mano.':(e&&e.message)||'No se pudo buscar el CUIT. Completá los datos a mano.'}
-  finally{btn.disabled=false}};
-})();
 
-</script>
 <script>
 // ================= DOCUMENTOS (balance de LUFE, DDJJ de IVA, Nosis, central de deudores) =================
 (function(){
@@ -1043,10 +983,11 @@ Respondé SOLO con JSON: {"razon_social":"","clae":"","actividad":"","tipo":"","
  const n=v=>{v=Number(v);return isFinite(v)&&v>0?v:0};
  const cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));
  // texto y, si es un escaneo, imágenes de las páginas
- async function readFile(f,imgs,maxImg){
+ async function readFile(f,imgs,maxImg,nivel=0){
   if(/^image\//.test(f.type)){if(imgs.length<maxImg)imgs.push(f);return `[${f.name}: imagen adjunta]`}
   if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return `[${f.name}: formato no soportado]`;
   const lib=await getPdf();const doc=await lib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+  const adj=nivel<2?Object.values(await doc.getAttachments().catch(()=>null)||{}).filter(a=>a&&a.content&&/\.pdf$/i.test(a.filename||'')).slice(0,5):[];
   let out=`=== ${f.name} (${doc.numPages} páginas) ===\n`,chars=0;const pages=Math.min(doc.numPages,40),scan=[];
   for(let p=1;p<=pages;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();
    const tx=tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').trim();
@@ -1054,6 +995,7 @@ Respondé SOLO con JSON: {"razon_social":"","clae":"","actividad":"","tipo":"","
   for(const p of scan){if(imgs.length>=maxImg)break;const pg=await doc.getPage(p);const vp=pg.getViewport({scale:1.6});
    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
    imgs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)));out+=`--- página ${p}: escaneada, va como imagen ---\n`}
+  for(const a of adj)out+=`\n[Adjunto dentro de ${f.name}]\n`+await readFile(new File([a.content],a.filename,{type:'application/pdf'}),imgs,maxImg,nivel+1);
   return out}
  function line(k,v,tag){if(v==null||v==='')return;const p=document.createElement('div');const b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(String(v)));
   if(tag){const s=document.createElement('span');s.className='lk-tag own';s.textContent=tag;p.append(' ',s)}box.append(p)}
@@ -1089,7 +1031,7 @@ ${txt}`;
    const tipo=['ind','com','ser'].includes(r.tipo_empresa)?r.tipo_empresa:null;
    if(tipo&&tipo!==FL.sec){const b=document.querySelector(`#pfSec button[data-k="${tipo}"]`);if(b)b.click()}
    const V=n(r.ventas_anuales),C=n(r.costo_ventas),I=r.inventarios||{},used=[];
-   if(V&&C&&C<V){FL.mg=cl((1-C/V)*100,10,60);used.push('margen')}
+   const mgR=V&&C?(1-C/V)*100:null;if(mgR!=null){FL.mg=cl(mgR,0,60);used.push('margen')}
    if(V&&n(r.creditos_por_ventas)){FL.co=cl(n(r.creditos_por_ventas)/V*360,0,180);used.push('cobro')}
    if(C&&n(r.deudas_comerciales)){FL.pa=cl(n(r.deudas_comerciales)/C*360,0,180);used.push('pago')}
    const it=n(I.total)||n(I.materia_prima)+n(I.en_proceso)+n(I.producto_terminado)+n(I.mercaderia);
@@ -1111,14 +1053,15 @@ ${txt}`;
    const ej=r.cierre_ejercicio?'balance '+String(r.cierre_ejercicio).slice(0,7):'';
    if(V)line('Ventas del ejercicio',fM(V)+(n(r.ventas_anuales_anterior)?` (anterior ${fM(n(r.ventas_anuales_anterior))})`:''),ej||'de la empresa');
    if(n(r.ventas_mensuales_recientes))line('Ventas por mes recientes',fM(n(r.ventas_mensuales_recientes))+(r.meses_ventas_recientes?' · '+r.meses_ventas_recientes:''),'IVA');
-   if(used.includes('margen'))line('Margen bruto',FL.mg+'%',ej||'balance');
+   if(used.includes('margen'))line('Margen bruto',mgR.toFixed(1).replace('.',',')+'%'+(mgR<0?' (vendió por debajo del costo: el control queda en 0%)':mgR>60?' (el control llega a 60%)':''),ej||'balance');
    if(used.length>1)line('Días',[FL.sec==='ind'?`MP ${FL.dMP} · proceso ${FL.dWIP} · terminado ${FL.dPT}`:FL.sec==='com'?`stock ${FL.dPT}`:null,`cobro ${FL.co}`,`pago ${FL.pa}`].filter(Boolean).join(' · '),ej||'balance');
    if(n(r.caja_y_bancos))line('Caja y bancos',fM(n(r.caja_y_bancos)));
    if(n(r.deuda_bancaria_y_financiera))line('Deuda bancaria y financiera',fM(n(r.deuda_bancaria_y_financiera)));
    line('Situación BCRA',r.situacion_bcra);line('Nota',r.nota);
-   st.textContent=used.length||vm?'Listo: el perfil quedó con los datos de los documentos. Si el balance es viejo, actualizá las ventas.':'No encontré cifras para el perfil en estos documentos.';
+   st.textContent=used.length||vm?'Listo: el perfil quedó con los datos de los documentos. Si el balance es viejo, actualizá las ventas.':'No encontré cifras para el perfil en estos documentos.';return !!(used.length||vm);
   }catch(e){st.className='lk-st err';st.textContent=e&&e.code==='rate_limited'?'Límite de consultas alcanzado: probá en un rato.':e&&e.code==='image_rejected'?'Alguna imagen no se pudo leer: probá con otro archivo.':(e&&e.message)||'No se pudieron leer los documentos.'}
   finally{fi.value=''}}
+ window.leerDocs=run;
  fi.addEventListener('change',()=>run(fi.files));
  dz.addEventListener('click',()=>fi.click());
  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
@@ -1128,80 +1071,63 @@ ${txt}`;
 
 </script>
 <script>
-// ================= LUFE por CUIT (igual que la Herramienta Leasing: vía el intermediario local lufe_local.py) =================
+if(!(window.claude&&window.claude.use))document.querySelectorAll('.soloClaude').forEach(e=>e.style.display='none');
+// ================= BÚSQUEDA POR CUIT (fuentes públicas) =================
 (function(){
  const g=id=>document.getElementById(id);
- const LOCAL=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
- const BASE=LOCAL?'/lufe':'http://127.0.0.1:8777/lufe';
- let KEY='';                                   // solo en memoria: se borra al recargar
- const row=g('pfLfRow'),off=g('pfLfOff'),btn=g('pfLf'),st=g('pfLfS'),box=g('pfFound');
- if(LOCAL){row.style.display='';off.style.display='none'}else{row.style.display='none';off.style.display=''}
- g('pfLfKey').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')btn.click()});
- async function get(path){try{const r=await fetch(BASE+path,{headers:{apikey:KEY,Accept:'application/json'}});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}return{ok:r.ok,status:r.status,data:j}}catch(e){return{ok:false,status:0,data:null}}}
- const err=r=>r.status===0?'No responde el intermediario local: revisá que siga abierta la ventana de abrir_lufe.':r.status===401?'Sin autorización: la PyME no compartió su legajo con Criteria, el CUIT no está en LUFE o la API key no es válida.':r.status===404?'LUFE no tiene datos para ese CUIT.':r.status===502?'Esta PC no logra conectarse con LUFE (red o firewall).':'Error '+r.status+' de LUFE.';
- const arr=d=>Array.isArray(d)?d:d&&typeof d==='object'?(Object.values(d).find(Array.isArray)||[d]):[];
- const fecha=s=>{if(!s)return null;s=String(s);let m=s.match(/^(\d{4})(\d{2})(\d{2})$/)||s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
- function serie(v){const o={};if(!v||typeof v!=='object')return o;const src=Object.keys(v).some(k=>/^\d{6}$/.test(k))?v:(v.total&&typeof v.total==='object'?v.total:{});
-  for(const[k,x]of Object.entries(src))if(/^\d{6}$/.test(k)){const n=x&&typeof x==='object'?x.total:x;if(n!=null&&!isNaN(+n))o[k]=+n}return o}
- const perTxt=p=>{p=String(p);return p.length>=6?p.slice(4,6)+'/'+p.slice(0,4):p};
- const fM=v=>'$ '+Math.round(v).toLocaleString('es-AR');
+ const inp=g('pfCuit'),btn=g('pfLk'),st=g('pfLkS'),box=g('pfFound');
+ const fmt=s=>{const d=s.replace(/\D/g,'');return d.length===11?d.slice(0,2)+'-'+d.slice(2,10)+'-'+d.slice(10):s};
+ function ok(d){if(!/^\d{11}$/.test(d))return false;const w=[5,4,3,2,7,6,5,4,3,2];let s=0;for(let i=0;i<10;i++)s+=+d[i]*w[i];let v=11-s%11;v=v===11?0:v===10?9:v;return v===+d[10]}
+ let sp=null;const getS=()=>{if(!sp)sp=(window.claude&&window.claude.use)?window.claude.use('sample'):Promise.resolve(null);return sp};
+ inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')btn.click()});
+ const num=(v,a,b)=>{v=Number(v);return isFinite(v)&&v>0?Math.max(a,Math.min(b,Math.round(v))):null};
  function line(k,v,tag){if(v==null||v==='')return;const p=document.createElement('div');const b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(String(v)));
-  if(tag){const s=document.createElement('span');s.className='lk-tag own';s.textContent=tag;p.append(' ',s)}box.append(p)}
- let DOCS=[],NOMBRE='',CUIT='';
- btn.onclick=async()=>{
-  const cuit=g('pfCuit').value.replace(/\D/g,'');KEY=g('pfLfKey').value.trim();st.className='lk-st';
-  if(cuit.length!==11){st.className='lk-st err';st.textContent='Cargá arriba el CUIT de 11 dígitos.';return}
-  if(!KEY){st.className='lk-st err';st.textContent='Falta la API key de LUFE.';return}
-  btn.disabled=true;st.textContent='Consultando LUFE…';CUIT=cuit;
-  try{
-   const p='/entidades/'+cuit;
-   const [ent,ind,post,per]=await Promise.all([get(p),get(p+'/indicadores'),get(p+'/indicadorespostbalance'),get(p+'/periodos')]);
-   const pers=(per.ok&&Array.isArray(per.data)?per.data:[]).map(String).sort().reverse();
-   if(box.style.display!=='block'){box.textContent='';box.style.display='block'}
-   const h=document.createElement('div');h.className='lk-h';h.textContent='De LUFE';box.append(h);
-   if(!ent.ok||!ent.data){st.className='lk-st err';st.textContent=err(ent)+(ent.data&&ent.data.message?' ('+ent.data.message+')':'')}
-   else{
-    const e=ent.data;NOMBRE=e.nombre||'';
-    if(e.nombre){g('pfEmp').value=String(e.nombre);g('pfEmp').dispatchEvent(new Event('input'))}
-    line('Razón social',e.nombre);
-    const c=e.certificado_pyme;let tipo=null;
-    if(c){const hh=fecha(c.hasta);line('Certificado MiPyME',[(c.categoria||''),(c.sector||''),hh?(hh>=new Date()?'vigente hasta ':'vencido el ')+hh.toLocaleDateString('es-AR'):''].filter(Boolean).join(' · '));
-     const s=String(c.sector||'');tipo=/industria|miner|agro/i.test(s)?'ind':/comercio/i.test(s)?'com':/servicio|constru/i.test(s)?'ser':null}
-    if(tipo&&tipo!==FL.sec){const b=document.querySelector(`#pfSec button[data-k="${tipo}"]`);if(b)b.click()}
-    // ventas: últimos meses del libro IVA (post balance); si no hay, promedio mensual del último balance
-    const L=ind.ok?arr(ind.data).filter(x=>x&&typeof x==='object').sort((a,b)=>(b.periodo||0)-(a.periodo||0)):[];const u=L[0]||null;
-    const V=post.ok&&post.data?serie(post.data.ventas):{};const ks=Object.keys(V).sort();
-    let vm=0,tag='';
-    if(ks.length>=3){const last=ks.slice(-3);vm=last.reduce((a,k)=>a+V[k],0)/3;tag='IVA '+perTxt(last[0])+'–'+perTxt(last[2]);
-     if(ks.length>=24){const a=ks.slice(-12).reduce((s,k)=>s+V[k],0),b=ks.slice(-24,-12).reduce((s,k)=>s+V[k],0);if(b>0)line('Ventas últimos 12 meses vs. 12 anteriores',((a/b-1)*100).toFixed(0).replace('.',',')+'% nominal')}}
-    else if(u&&u.vtas_mensuales_prom!=null){vm=+u.vtas_mensuales_prom;tag='balance '+String(u.periodo||'').slice(0,4)}
-    if(vm>0){g('pfVen').value=Math.round(vm).toLocaleString('es-AR');g('pfVen').dispatchEvent(new Event('input'));line('Ventas por mes',fM(vm),tag)}
-    if(u){if(u.patrimonio_neto!=null)line('Patrimonio neto',fM(+u.patrimonio_neto),'balance');if(u.capital_trabajo!=null)line('Capital de trabajo',fM(+u.capital_trabajo),'balance');if(u.liquidez_cte!=null)line('Liquidez corriente',String(u.liquidez_cte).replace('.',','),'balance')}
-    FLchanged('lufe');
-    st.textContent='Listo. Para completar margen y días, bajá el último balance y arrastralo en la versión de Claude de la presentación.'}
-   // documentos de todos los períodos (los balances suelen estar en los años anteriores)
-   const res=pers.length?await Promise.all(pers.slice(0,8).map(pp=>get(p+'/periodos/'+pp+'/documentos').then(x=>[pp,x]))):[['',await get(p+'/documentos')]];
-   DOCS=[];for(const[pp,x]of res){if(!x.ok)continue;const d=x.data||{};(Array.isArray(d.documentos)?d.documentos:[]).filter(y=>y&&y.url).forEach(y=>DOCS.push({...y,periodo:String(d.periodo||pp||'')}))}
-   const esBal=x=>/balance|estados contables|eecc/i.test(x.nombre||'');
-   DOCS.sort((a,b)=>String(b.periodo).localeCompare(String(a.periodo))||(esBal(b)-esBal(a)));
-   const dv=document.createElement('div');dv.className='lf-docs';
-   if(!DOCS.length){const q=document.createElement('div');q.textContent='LUFE no tiene documentos compartidos para este CUIT.';dv.append(q)}
-   else{const t=document.createElement('b');t.textContent='Documentos ('+DOCS.length+')';dv.append(t);
-    DOCS.forEach((x,i)=>{const r=document.createElement('div');r.className='lf-doc';const s=document.createElement('span');s.textContent=perTxt(x.periodo)+' · '+(x.nombre||'Documento');
-     const a=document.createElement('button');a.type='button';a.className='lf-dl';a.textContent=esBal(x)?'Bajar balance':'Bajar';a.onclick=()=>bajar(i,a);r.append(s,a);dv.append(r)})}
-   box.append(dv);
-  }catch(e){st.className='lk-st err';st.textContent='No se pudo consultar LUFE: '+((e&&e.message)||e)}
+  if(tag){const s=document.createElement('span');s.className='lk-tag'+(tag==='empresa'?' own':'');s.textContent=tag==='empresa'?'de la empresa':'promedio del sector';p.append(' ',s)}box.append(p)}
+ btn.onclick=async()=>{const d=inp.value.replace(/\D/g,'');st.className='lk-st';
+  if(!ok(d)){st.className='lk-st err';st.textContent='El CUIT no es válido (revisá los 11 dígitos).';return}
+  inp.value=fmt(d);btn.disabled=true;st.textContent='Buscando la empresa en la web… (puede tardar un minuto)';
+  try{const sample=await getS();
+   if(!sample)throw{message:'La búsqueda por CUIT funciona en la versión publicada en Claude. Acá completá los datos a mano.'};
+   const lim=await sample.limits().catch(()=>({}));
+   const prompt=`Sos analista de Criteria (Argentina). Buscá en la web la empresa con CUIT ${fmt(d)} (sin guiones: ${d}). Priorizá: LUFE (Legajo Único Financiero y Económico), Nosis (nosis.com), la constancia de inscripción de ARCA, cuitonline.com, estados contables publicados (CNV/AIF si emite deuda u ofrece acciones) y la web de la empresa.
+Necesito los datos para simular su Necesidad Operativa de Fondos:
+1) razon_social
+2) actividad: código CLAE de 6 dígitos y descripción, tal como figura en ARCA
+3) tipo: "ind" si fabrica o transforma (industria), "com" si compra y revende (comercio), "ser" si presta servicios
+4) categoria_mipyme: micro, pequeña, mediana tramo 1, mediana tramo 2 o grande (si figura)
+5) ventas_mensuales: ventas promedio por mes en pesos, sin IVA, a valores actuales. Solo si hay un dato público de la empresa (balance, LUFE, CNV, prensa, o rango de facturación de Nosis: en ese caso usá el punto medio y aclaralo). Si no hay dato, 0.
+6) margen_bruto: margen bruto en % (ventas − costo de ventas, sin IVA). Del balance si existe; si no, el típico de su actividad en Argentina.
+7) dias: días de stock de materia prima (dmp), de producción en proceso (dwip), de stock de producto terminado o mercadería (dpt), de cobro a clientes (cobro) y de pago a proveedores (pago). Del balance si existe; si no, los típicos de su actividad en Argentina. Para servicios el stock va en 0; para comercio dmp y dwip en 0.
+8) origen: para cada uno de ventas, margen y dias, "empresa" si sale de datos de la empresa o "sector" si es un promedio de la actividad.
+9) provincias, exporta (true/false), confianza (alta, media o baja), nota corta y fuentes (URLs).
+Respondé SOLO con JSON: {"razon_social":"","clae":"","actividad":"","tipo":"","categoria_mipyme":"","ventas_mensuales":0,"margen_bruto":0,"dias":{"dmp":0,"dwip":0,"dpt":0,"cobro":0,"pago":0},"origen":{"ventas":"","margen":"","dias":""},"provincias":[],"exporta":false,"confianza":"","nota":"","fuentes":[]}. No inventes datos de la empresa: lo que no encuentres, estimalo por sector y marcalo como "sector".`;
+   const opts={modelTier:'default'};if(lim.webSearch)opts.webSearch=true;
+   const r=await sample.json(prompt,opts);
+   if(!r||typeof r!=='object')throw{message:'No se pudo leer la respuesta.'};
+   const o=r.origen||{},D=r.dias||{};
+   if(r.razon_social){g('pfEmp').value=String(r.razon_social);g('pfEmp').dispatchEvent(new Event('input'))}
+   const tipo=['ind','com','ser'].includes(r.tipo)?r.tipo:null;
+   if(tipo){const b=document.querySelector(`#pfSec button[data-k="${tipo}"]`);if(b)b.click()}
+   const set={mg:num(r.margen_bruto,1,60),co:num(D.cobro,0,180),pa:num(D.pago,0,180)};
+   if(FL.sec==='ind'){set.dMP=num(D.dmp,0,180);set.dWIP=num(D.dwip,0,180);set.dPT=num(D.dpt,0,180)}
+   if(FL.sec==='com'){set.dPT=num(D.dpt,0,180)}
+   Object.entries(set).forEach(([k,v])=>{if(v!=null)FL[k]=v});
+   renderFL('pfDyn','pf');renderFL('cyDyn','cy');
+   const ven=Number(r.ventas_mensuales);
+   if(isFinite(ven)&&ven>0){g('pfVen').value=Math.round(ven).toLocaleString('es-AR');g('pfVen').dispatchEvent(new Event('input'))}
+   FLchanged('lk');
+   box.textContent='';box.style.display='block';
+   line('Razón social',r.razon_social);line('Actividad ARCA',[r.clae,r.actividad].filter(Boolean).join(' – '));
+   line('Tipo',tipo?SECN[tipo].replace(/^de /,''):'');line('Categoría',r.categoria_mipyme);
+   line('Ventas por mes',ven>0?'$ '+Math.round(ven).toLocaleString('es-AR'):'sin dato público: cargalas',ven>0?(o.ventas||'sector'):null);
+   line('Margen bruto',set.mg!=null?set.mg+'%':'',o.margen||'sector');
+   const dd=[FL.sec==='ind'?`MP ${FL.dMP} · proceso ${FL.dWIP} · terminado ${FL.dPT}`:FL.sec==='com'?`stock ${FL.dPT}`:null,`cobro ${FL.co}`,`pago ${FL.pa}`].filter(Boolean).join(' · ');
+   line('Días',dd,o.dias||'sector');line('Confianza',r.confianza);line('Nota',r.nota);
+   const fu=(r.fuentes||[]).filter(u=>/^https:\/\//.test(u)).slice(0,4);
+   if(fu.length){const p=document.createElement('div');const b=document.createElement('b');b.textContent='Fuentes: ';p.append(b);fu.forEach((u,i)=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';try{a.textContent=new URL(u).hostname.replace('www.','')}catch(e){a.textContent=u}p.append(a);if(i<fu.length-1)p.append(' · ')});box.append(p)}
+   st.textContent=lim.webSearch?'Listo. Revisá los datos marcados como promedio del sector.':'Sin búsqueda web en esta vista: el resultado sale de memoria, verificalo.';
+  }catch(e){st.className='lk-st err';st.textContent=e&&e.code==='rate_limited'?'Límite de consultas alcanzado: probá en un rato o completá a mano.':(e&&e.message)||'No se pudo buscar el CUIT. Completá los datos a mano.'}
   finally{btn.disabled=false}};
- async function bajar(i,a){const x=DOCS[i];if(!x)return;let url=x.url;
-  try{const uu=new URL(url,location.href);if(uu.pathname.startsWith('/lufe/'))url=BASE+uu.pathname.slice(5)+uu.search}catch(e){}
-  const t0=a.textContent;a.textContent='Bajando…';
-  try{const r=await fetch(url,{headers:{apikey:KEY,Accept:'*/*'}});if(!r.ok)throw new Error(err({status:r.status}));
-   const blob=await r.blob(),ct=r.headers.get('Content-Type')||'',cd=r.headers.get('Content-Disposition')||'';const m=cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i);
-   const ext=/pdf/.test(ct)?'.pdf':/zip/.test(ct)?'.zip':/jpe?g/.test(ct)?'.jpg':/png/.test(ct)?'.png':'';
-   const base=(NOMBRE||CUIT).replace(/[\\/:*?"<>|]/g,'-').slice(0,40);
-   const nombre=m?decodeURIComponent(m[1]):`${base}_${x.periodo?x.periodo+'_':''}${(x.nombre||'documento').replace(/[\\/:*?"<>|]/g,'-')}${ext}`;
-   const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=nombre;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),60000);
-   a.textContent='Listo ✓'}catch(e){a.textContent='Reintentar';st.className='lk-st err';st.textContent='No se pudo bajar “'+(x.nombre||'documento')+'”: '+e.message}}
 })();
 
 </script>
