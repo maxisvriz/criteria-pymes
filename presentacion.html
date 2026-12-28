@@ -217,6 +217,7 @@ body.pen #ink{pointer-events:auto;cursor:crosshair}
 .lk-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:5px;background:#fff;color:var(--muted)}.lk-tag.own{background:var(--navy);color:#fff}
 .dz{width:100%;border:2px dashed var(--cel2);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted);background:#fff;cursor:pointer;text-align:left}.dz b{color:var(--navy)}.dz.on,.dz:hover{border-color:var(--mid);background:var(--tint)}
 .lk-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);margin:8px 0 2px}
+.lf-docs{margin-top:6px;display:flex;flex-direction:column;gap:3px}.lf-doc{display:flex;justify-content:space-between;gap:8px;align-items:center}.lf-dl{font-size:11.5px;font-weight:700;color:var(--mid);background:#fff;border-radius:6px;padding:2px 8px;white-space:nowrap}
 </style></head>
 <body>
 <div class="progress" id="progress"></div>
@@ -251,7 +252,9 @@ body.pen #ink{pointer-events:auto;cursor:crosshair}
   <div class="r d1" style="display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:20px">
     <div class="card" style="padding:20px 24px">
       <div class="bt">Tu empresa</div>
-      <div class="pf"><label>CUIT (opcional: completa todo solo)</label><div style="display:flex;gap:8px"><div class="pin" style="flex:1"><input id="pfCuit" type="text" inputmode="numeric" placeholder="30-12345678-9"></div><button id="pfLk" class="tag solid" style="padding:0 16px;font-size:13px">Buscar</button></div><div id="pfLkS" class="lk-st"></div></div>
+      <div class="pf"><label>CUIT (opcional: completa todo solo)</label><div style="display:flex;gap:8px"><div class="pin" style="flex:1"><input id="pfCuit" type="text" inputmode="numeric" placeholder="30-12345678-9"></div><button id="pfLk" class="tag solid" style="padding:0 16px;font-size:13px">Buscar</button></div><div id="pfLkS" class="lk-st"></div>
+        <div id="pfLfRow" style="display:none;margin-top:8px"><div style="display:flex;gap:8px"><div class="pin" style="flex:1"><input id="pfLfKey" type="password" autocomplete="off" placeholder="API key de LUFE (no se guarda)"></div><button id="pfLf" class="tag solid" style="padding:0 14px;font-size:13px">Traer de LUFE</button></div><div id="pfLfS" class="lk-st"></div></div>
+        <div id="pfLfOff" class="lk-st">LUFE se consulta desde la versión local: <a href="http://127.0.0.1:8777/herramientas" target="_blank" rel="noopener">127.0.0.1:8777/herramientas</a></div></div>
       <div class="pf"><label>Documentos (opcional): balance de LUFE, DDJJ de IVA, Nosis, central de deudores</label><button id="pfDz" class="dz" type="button"><b>Arrastrá los PDF acá</b> o tocá para elegirlos</button><input id="pfDocs" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden><div id="pfDocS" class="lk-st"></div></div>
       <div class="pf"><label>Nombre de la empresa (opcional)</label><div class="pin"><input id="pfEmp" type="text" value="" placeholder="Tu empresa"></div></div>
       <div class="pf"><label>Ventas mensuales actuales</label><div class="pin"><span>$</span><input id="pfVen" class="money" type="text" inputmode="numeric" value="300.000.000"></div></div>
@@ -1121,6 +1124,84 @@ ${txt}`;
  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
  dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');run(e.dataTransfer.files)});
+})();
+
+</script>
+<script>
+// ================= LUFE por CUIT (igual que la Herramienta Leasing: vía el intermediario local lufe_local.py) =================
+(function(){
+ const g=id=>document.getElementById(id);
+ const LOCAL=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
+ const BASE=LOCAL?'/lufe':'http://127.0.0.1:8777/lufe';
+ let KEY='';                                   // solo en memoria: se borra al recargar
+ const row=g('pfLfRow'),off=g('pfLfOff'),btn=g('pfLf'),st=g('pfLfS'),box=g('pfFound');
+ if(LOCAL){row.style.display='';off.style.display='none'}else{row.style.display='none';off.style.display=''}
+ g('pfLfKey').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')btn.click()});
+ async function get(path){try{const r=await fetch(BASE+path,{headers:{apikey:KEY,Accept:'application/json'}});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}return{ok:r.ok,status:r.status,data:j}}catch(e){return{ok:false,status:0,data:null}}}
+ const err=r=>r.status===0?'No responde el intermediario local: revisá que siga abierta la ventana de abrir_lufe.':r.status===401?'Sin autorización: la PyME no compartió su legajo con Criteria, el CUIT no está en LUFE o la API key no es válida.':r.status===404?'LUFE no tiene datos para ese CUIT.':r.status===502?'Esta PC no logra conectarse con LUFE (red o firewall).':'Error '+r.status+' de LUFE.';
+ const arr=d=>Array.isArray(d)?d:d&&typeof d==='object'?(Object.values(d).find(Array.isArray)||[d]):[];
+ const fecha=s=>{if(!s)return null;s=String(s);let m=s.match(/^(\d{4})(\d{2})(\d{2})$/)||s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
+ function serie(v){const o={};if(!v||typeof v!=='object')return o;const src=Object.keys(v).some(k=>/^\d{6}$/.test(k))?v:(v.total&&typeof v.total==='object'?v.total:{});
+  for(const[k,x]of Object.entries(src))if(/^\d{6}$/.test(k)){const n=x&&typeof x==='object'?x.total:x;if(n!=null&&!isNaN(+n))o[k]=+n}return o}
+ const perTxt=p=>{p=String(p);return p.length>=6?p.slice(4,6)+'/'+p.slice(0,4):p};
+ const fM=v=>'$ '+Math.round(v).toLocaleString('es-AR');
+ function line(k,v,tag){if(v==null||v==='')return;const p=document.createElement('div');const b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(String(v)));
+  if(tag){const s=document.createElement('span');s.className='lk-tag own';s.textContent=tag;p.append(' ',s)}box.append(p)}
+ let DOCS=[],NOMBRE='',CUIT='';
+ btn.onclick=async()=>{
+  const cuit=g('pfCuit').value.replace(/\D/g,'');KEY=g('pfLfKey').value.trim();st.className='lk-st';
+  if(cuit.length!==11){st.className='lk-st err';st.textContent='Cargá arriba el CUIT de 11 dígitos.';return}
+  if(!KEY){st.className='lk-st err';st.textContent='Falta la API key de LUFE.';return}
+  btn.disabled=true;st.textContent='Consultando LUFE…';CUIT=cuit;
+  try{
+   const p='/entidades/'+cuit;
+   const [ent,ind,post,per]=await Promise.all([get(p),get(p+'/indicadores'),get(p+'/indicadorespostbalance'),get(p+'/periodos')]);
+   const pers=(per.ok&&Array.isArray(per.data)?per.data:[]).map(String).sort().reverse();
+   if(box.style.display!=='block'){box.textContent='';box.style.display='block'}
+   const h=document.createElement('div');h.className='lk-h';h.textContent='De LUFE';box.append(h);
+   if(!ent.ok||!ent.data){st.className='lk-st err';st.textContent=err(ent)+(ent.data&&ent.data.message?' ('+ent.data.message+')':'')}
+   else{
+    const e=ent.data;NOMBRE=e.nombre||'';
+    if(e.nombre){g('pfEmp').value=String(e.nombre);g('pfEmp').dispatchEvent(new Event('input'))}
+    line('Razón social',e.nombre);
+    const c=e.certificado_pyme;let tipo=null;
+    if(c){const hh=fecha(c.hasta);line('Certificado MiPyME',[(c.categoria||''),(c.sector||''),hh?(hh>=new Date()?'vigente hasta ':'vencido el ')+hh.toLocaleDateString('es-AR'):''].filter(Boolean).join(' · '));
+     const s=String(c.sector||'');tipo=/industria|miner|agro/i.test(s)?'ind':/comercio/i.test(s)?'com':/servicio|constru/i.test(s)?'ser':null}
+    if(tipo&&tipo!==FL.sec){const b=document.querySelector(`#pfSec button[data-k="${tipo}"]`);if(b)b.click()}
+    // ventas: últimos meses del libro IVA (post balance); si no hay, promedio mensual del último balance
+    const L=ind.ok?arr(ind.data).filter(x=>x&&typeof x==='object').sort((a,b)=>(b.periodo||0)-(a.periodo||0)):[];const u=L[0]||null;
+    const V=post.ok&&post.data?serie(post.data.ventas):{};const ks=Object.keys(V).sort();
+    let vm=0,tag='';
+    if(ks.length>=3){const last=ks.slice(-3);vm=last.reduce((a,k)=>a+V[k],0)/3;tag='IVA '+perTxt(last[0])+'–'+perTxt(last[2]);
+     if(ks.length>=24){const a=ks.slice(-12).reduce((s,k)=>s+V[k],0),b=ks.slice(-24,-12).reduce((s,k)=>s+V[k],0);if(b>0)line('Ventas últimos 12 meses vs. 12 anteriores',((a/b-1)*100).toFixed(0).replace('.',',')+'% nominal')}}
+    else if(u&&u.vtas_mensuales_prom!=null){vm=+u.vtas_mensuales_prom;tag='balance '+String(u.periodo||'').slice(0,4)}
+    if(vm>0){g('pfVen').value=Math.round(vm).toLocaleString('es-AR');g('pfVen').dispatchEvent(new Event('input'));line('Ventas por mes',fM(vm),tag)}
+    if(u){if(u.patrimonio_neto!=null)line('Patrimonio neto',fM(+u.patrimonio_neto),'balance');if(u.capital_trabajo!=null)line('Capital de trabajo',fM(+u.capital_trabajo),'balance');if(u.liquidez_cte!=null)line('Liquidez corriente',String(u.liquidez_cte).replace('.',','),'balance')}
+    FLchanged('lufe');
+    st.textContent='Listo. Para completar margen y días, bajá el último balance y arrastralo en la versión de Claude de la presentación.'}
+   // documentos de todos los períodos (los balances suelen estar en los años anteriores)
+   const res=pers.length?await Promise.all(pers.slice(0,8).map(pp=>get(p+'/periodos/'+pp+'/documentos').then(x=>[pp,x]))):[['',await get(p+'/documentos')]];
+   DOCS=[];for(const[pp,x]of res){if(!x.ok)continue;const d=x.data||{};(Array.isArray(d.documentos)?d.documentos:[]).filter(y=>y&&y.url).forEach(y=>DOCS.push({...y,periodo:String(d.periodo||pp||'')}))}
+   const esBal=x=>/balance|estados contables|eecc/i.test(x.nombre||'');
+   DOCS.sort((a,b)=>String(b.periodo).localeCompare(String(a.periodo))||(esBal(b)-esBal(a)));
+   const dv=document.createElement('div');dv.className='lf-docs';
+   if(!DOCS.length){const q=document.createElement('div');q.textContent='LUFE no tiene documentos compartidos para este CUIT.';dv.append(q)}
+   else{const t=document.createElement('b');t.textContent='Documentos ('+DOCS.length+')';dv.append(t);
+    DOCS.forEach((x,i)=>{const r=document.createElement('div');r.className='lf-doc';const s=document.createElement('span');s.textContent=perTxt(x.periodo)+' · '+(x.nombre||'Documento');
+     const a=document.createElement('button');a.type='button';a.className='lf-dl';a.textContent=esBal(x)?'Bajar balance':'Bajar';a.onclick=()=>bajar(i,a);r.append(s,a);dv.append(r)})}
+   box.append(dv);
+  }catch(e){st.className='lk-st err';st.textContent='No se pudo consultar LUFE: '+((e&&e.message)||e)}
+  finally{btn.disabled=false}};
+ async function bajar(i,a){const x=DOCS[i];if(!x)return;let url=x.url;
+  try{const uu=new URL(url,location.href);if(uu.pathname.startsWith('/lufe/'))url=BASE+uu.pathname.slice(5)+uu.search}catch(e){}
+  const t0=a.textContent;a.textContent='Bajando…';
+  try{const r=await fetch(url,{headers:{apikey:KEY,Accept:'*/*'}});if(!r.ok)throw new Error(err({status:r.status}));
+   const blob=await r.blob(),ct=r.headers.get('Content-Type')||'',cd=r.headers.get('Content-Disposition')||'';const m=cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i);
+   const ext=/pdf/.test(ct)?'.pdf':/zip/.test(ct)?'.zip':/jpe?g/.test(ct)?'.jpg':/png/.test(ct)?'.png':'';
+   const base=(NOMBRE||CUIT).replace(/[\\/:*?"<>|]/g,'-').slice(0,40);
+   const nombre=m?decodeURIComponent(m[1]):`${base}_${x.periodo?x.periodo+'_':''}${(x.nombre||'documento').replace(/[\\/:*?"<>|]/g,'-')}${ext}`;
+   const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=nombre;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),60000);
+   a.textContent='Listo ✓'}catch(e){a.textContent='Reintentar';st.className='lk-st err';st.textContent='No se pudo bajar “'+(x.nombre||'documento')+'”: '+e.message}}
 })();
 
 </script>
